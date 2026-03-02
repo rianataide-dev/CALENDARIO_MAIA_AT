@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Conversor Calendário Maia Completo</title>
+<style>
+    body {
+        font-family: Arial;
+        text-align: center;
+        margin-top: 30px;
+    }
+    input {
+        padding: 8px;
+        margin: 5px;
+        width: 150px;
+    }
+    button {
+        padding: 6px 12px;
+        margin: 10px;
+        cursor: pointer;
+    }
+    .resultado {
+        margin-top: 25px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    hr { margin: 30px 0; }
+</style>
+</head>
+<body>
+
+<h1>Conversor Calendário Maia</h1>
+
+<h3>Entrada em Dias (Kin)</h3>
+<input type="number" id="dias" placeholder="Ex: 2000000">
+<button onclick="calcular()">Calcular</button>
+
+<h3> Data Gregoriana</h3>
+<input type="number" id="dia" placeholder="Dia">
+<input type="number" id="mes" placeholder="Mês">
+<input type="number" id="ano" placeholder="Ano">
+<button onclick="calcularDataGregoriana()">Calcular</button>
+
+<h3>Formato Maia Clássico</h3>
+<input type="text" id="maiaClassico" placeholder="Ex: 1.2.3.4.5">
+<button onclick="calcularClassico()">Calcular</button>
+
+<div class="resultado" id="maia"></div>
+<hr>
+<div class="resultado" id="gregoriano"></div>
+
+<!-- Nota de autoria -->
+<div style="margin-top: 40px; font-size: 14px; color: gray;">
+    💡 Site desenvolvido por <strong>Rian Ataide</strong>
+</div>
+
+<script>
+// ===== Constantes =====
+const kin = 1;
+const uinal = 20 * kin;
+const tun = 18 * uinal;
+const katun = 20 * tun;
+const baktun = 20 * katun;
+const ciclo = 13 * baktun;
+
+// ===== Função principal de cálculo =====
+function calcularDiasTotais(diasInput) {
+    let dias = diasInput;
+
+    let ciclos = Math.floor(dias / ciclo);
+    dias %= ciclo;
+
+    let baktuns = Math.floor(dias / baktun);
+    dias %= baktun;
+
+    let katuns = Math.floor(dias / katun);
+    dias %= katun;
+
+    let tuns = Math.floor(dias / tun);
+    dias %= tun;
+
+    let uinals = Math.floor(dias / uinal);
+    dias %= uinal;
+
+    let kins = dias;
+
+    let formatoClassico = baktuns + "." + katuns + "." + tuns + "." + uinals + "." + kins;
+
+    // Resultado Maia
+    document.getElementById("maia").innerHTML =
+        "📅 Calendário Maia:<br><br>" +
+        ciclos + " ciclo(s) + " +
+        baktuns + " baktun(s) + " +
+        katuns + " katun(s) + " +
+        tuns + " tun(s) + " +
+        uinals + " uinal(s) + " +
+        kins + " kin(s)" +
+        "<br><br>🗿 Formato Maia Clássico:<br>" +
+        (ciclos > 0 ? ciclos + " ciclo(s) + " : "") +
+        formatoClassico;
+
+    // Conversão para calendário atual
+    let totalDias = diasInput;
+    let milenios = Math.floor(totalDias / (365 * 1000));
+    totalDias %= (365 * 1000);
+    let seculos = Math.floor(totalDias / (365 * 100));
+    totalDias %= (365 * 100);
+    let anos = Math.floor(totalDias / 365);
+    totalDias %= 365;
+    let meses = Math.floor(totalDias / 30);
+    totalDias %= 30;
+    let diasRestantes = totalDias;
+
+    document.getElementById("gregoriano").innerHTML =
+        "📆 Calendário Atual (aproximado):<br><br>" +
+        milenios + " milênio(s) + " +
+        seculos + " século(s) + " +
+        anos + " ano(s) + " +
+        meses + " mês(es) + " +
+        diasRestantes + " dia(s)";
+}
+
+// ===== Entrada por dias =====
+function calcular() {
+    let diasInput = parseInt(document.getElementById("dias").value);
+    if (isNaN(diasInput) || diasInput < 0) {
+        alert("Digite um número válido ≥ 0");
+        return;
+    }
+    calcularDiasTotais(diasInput);
+}
+
+// ===== Entrada por data gregoriana =====
+function calcularDataGregoriana() {
+    let dia = parseInt(document.getElementById("dia").value);
+    let mes = parseInt(document.getElementById("mes").value);
+    let ano = parseInt(document.getElementById("ano").value);
+
+    if (isNaN(dia) || isNaN(mes) || isNaN(ano)) {
+        alert("Digite uma data válida");
+        return;
+    }
+
+    // Aproximação simples: 1 ano = 365 dias, 1 mês = 30 dias
+    let diasTotais = ano * 365 + (mes - 1) * 30 + (dia - 1);
+    calcularDiasTotais(diasTotais);
+}
+
+// ===== Entrada por formato Maia clássico =====
+function calcularClassico() {
+    let entrada = document.getElementById("maiaClassico").value.trim();
+    if (!entrada.match(/^\d+(\.\d+){4}$/)) {
+        alert("Formato Maia clássico inválido. Use: baktun.katun.tun.uinal.kin");
+        return;
+    }
+    let partes = entrada.split(".").map(x => parseInt(x));
+    let diasTotais = partes[0]*baktun + partes[1]*katun + partes[2]*tun + partes[3]*uinal + partes[4];
+    calcularDiasTotais(diasTotais);
+}
+</script>
+</body>
+</html>
